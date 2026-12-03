@@ -5,15 +5,17 @@
   ...
 }:
 let
-  tex = pkgs.texlive.combine {
-    inherit (pkgs.texlive)
-      scheme-medium
+  gitHooks = inputs.self.checks.${system}.git-hooks;
+
+  tex = pkgs.texliveMedium.withPackages (
+    ps: with ps; [
       latexmk
       minted
+      upquote
       latexindent
       chktex
-      ;
-  };
+    ]
+  );
 in
 pkgs.mkShell {
   packages = with pkgs; [
@@ -25,9 +27,9 @@ pkgs.mkShell {
   ];
 
   shellHook = ''
-    ${inputs.self.checks.${system}.git-hooks.shellHook}
+    ${gitHooks.shellHook}
     echo "texlive ready"
   '';
 
-  buildInputs = inputs.self.checks.${system}.git-hooks.enabledPackages;
+  buildInputs = gitHooks.enabledPackages;
 }
